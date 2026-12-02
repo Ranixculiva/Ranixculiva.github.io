@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concept Hunters</title>
+  <link rel="stylesheet" href="./style.css?v=playtest-1">
+  <script type="module" src="./game.js?v=playtest-1"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="sigil" aria-hidden="true">✦</span> Concept Hunters</div>
+    <span id="mode" class="mode" role="status"></span>
+  </header>
+
+  <aside id="invite-panel" class="invite-panel" hidden>
+    <form id="invite-form">
+      <label for="invite-code" id="invite-label"></label>
+      <div class="answer-row">
+        <input id="invite-code" type="password" maxlength="96" autocomplete="off" required>
+        <button id="invite-submit" class="primary" type="submit"></button>
+      </div>
+      <p id="invite-status" class="support" role="status" aria-live="polite"></p>
+    </form>
+  </aside>
+
+  <main id="game" class="game">
+    <div class="scene" aria-hidden="true">
+      <div class="scene-backdrop"></div>
+      <div class="scene-light"></div>
+    </div>
+
+    <section id="intro" class="intro screen">
+      <div class="intro-content">
+        <h1 tabindex="-1" data-copy="cafe">Concept Hunters</h1>
+        <p class="lead" data-copy="tagline"></p>
+        <p id="setup-error" class="error" role="alert" hidden></p>
+        <div id="languages" class="language-panel" hidden>
+          <form id="language-form">
+            <fieldset>
+              <legend data-copy="languageTitle"></legend>
+              <div class="language-fields">
+                <label><span data-copy="interfaceLanguage"></span><select id="interface-language" name="interfaceLanguage"></select></label>
+                <label><span data-copy="targetLanguage"></span><select id="target-language" name="targetLanguage"></select></label>
+              </div>
+            </fieldset>
+            <button id="apply-languages" type="submit" data-copy="apply" disabled></button>
+          </form>
+        </div>
+        <div class="actions"><button id="start" class="primary" data-copy="start" hidden disabled></button><button id="resume" data-copy="resume" hidden disabled></button></div>
+        <button id="retry-setup" hidden></button>
+      </div>
+    </section>
+
+    <section id="create" class="screen compact" hidden>
+      <h2 tabindex="-1" data-copy="createTitle"></h2>
+      <form id="character">
+        <label for="nickname" data-copy="nickname"></label>
+        <input id="nickname" name="nickname" maxlength="18" required>
+        <fieldset>
+          <legend data-copy="avatar"></legend>
+          <div id="avatars" class="avatars"></div>
+        </fieldset>
+        <div class="actions"><button class="primary" type="submit" data-copy="enter"></button><button id="back" type="button" data-copy="back"></button></div>
+      </form>
+    </section>
+
+    <section id="encounter" class="screen encounter" hidden>
+      <div class="encounter-stage">
+        <div class="encounter-header">
+          <div><h2 tabindex="-1" data-copy="cafe"></h2></div>
+          <div class="hp"><div><span data-copy="monster"></span><span id="hp-text"></span></div><progress id="hp" tabindex="-1" max="100" value="100"></progress></div>
+        </div>
+        <div class="actors" aria-hidden="true">
+          <canvas id="barista" width="17" height="20"></canvas>
+          <div id="mist" class="mist"><div class="mist-tail"></div><div class="mist-core"><i></i><i></i></div></div>
+        </div>
+      </div>
+      <div class="combat-panel">
+        <div class="task-head"><span id="quest-count"></span><span id="player"></span></div>
+        <h3 id="task"></h3>
+        <div class="dialogue" aria-live="polite"><span class="speaker" data-copy="barista"></span><p id="npc"></p></div>
+        <p id="support" class="support" role="status" hidden></p>
+        <p id="error" class="error" role="alert" hidden></p>
+        <div id="feedback" class="feedback" role="status" hidden>
+          <strong id="verdict"></strong><p id="coach"></p><p id="vocabulary" class="vocabulary" hidden></p>
+        </div>
+        <form id="attempt">
+          <label for="answer" data-copy="answer"></label>
+          <div class="answer-row"><input id="answer" name="answer" autocomplete="off" maxlength="400" required><button class="primary" id="send" type="submit" data-copy="submit"></button></div>
+        </form>
+        <div class="actions encounter-actions"><button id="hint" data-copy="hint"></button><button id="simplify" data-copy="simplify"></button><button id="next" data-copy="skip"></button></div>
+      </div>
+    </section>
+
+    <section id="rewards" class="screen compact reward-screen" hidden>
+      <h2 tabindex="-1" data-copy="rewards"></h2>
+      <p id="summary" class="lead"></p>
+      <div id="reward-options" class="reward-options"></div>
+      <p id="reward-content" class="feedback" role="status" hidden></p>
+      <div class="actions"><button id="restart" data-copy="restart"></button></div>
+    </section>
+  </main>
+</body>
+</html>
