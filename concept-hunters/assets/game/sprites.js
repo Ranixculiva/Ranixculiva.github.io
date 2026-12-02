@@ -33,3 +33,35 @@ export function drawPortrait(canvas, avatar, expression = 'idle') {
     [11, 13, 15].forEach((x) => context.fillRect(x, 2, 1, 1));
   }
 }
+
+const artifacts = [
+  [
+    '.......GGG.......', '......GLLLG......', '.......GGG.......', '.....GGGGGGG.....',
+    '...GGLLLLLGGGG...', '..GLLDDDDDDDLGG..', '..GLDDDDRDDDDGG..', '.GLDDDDRRDDDDGGG.',
+    '.GLDDDRLBDDDDGGG.', '.GLDDDBBDDDDDGGG.', '..GLDBBDDDDDDGG..', '..GLDDDDDDDDGGG..',
+    '...GGLLLLLGGGG...', '.....GGGGGGG.....',
+  ],
+  [
+    '', '........G........', '.......GLG.......', '.......GLG.......',
+    '....GGGGGGGGG....', '...GLLLLLLLLLG...', '..GLLRRRRRRRLGG..', '..GLRRRRRRRRLGG..',
+    '...GLRRRRRRLGG...', '....GLLLLLGGG....', '.....GGGGGGG.....', '.......GLG.......',
+    '.......GLG.......', '.....GGLLLGG.....', '....GGGGGGGGG....',
+  ],
+  [
+    '', '.......GGG.......', '......GLGLG......', '.......GGG.......',
+    '.....GGLLLGG.....', '....GLBLBBLGG....', '....GLBLBBLGG....', '....GLBBDBLGG....',
+    '...GLBBBBDBLGG...', '..GLLBBBBBBLLGG..', '..GGLLLLLLLGGGG..', '.....GGGGGGG.....',
+    '.......GLG.......', '.......GGG.......',
+  ],
+];
+
+export function drawArtifact(canvas, index) {
+  const context = canvas.getContext('2d');
+  const colors = { G: '#bc7939', L: '#ffe199', D: '#352346', R: '#ea746c', B: '#75c8bf' };
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  artifacts[index].forEach((row, y) => [...row].forEach((pixel, x) => {
+    if (pixel === '.') return;
+    context.fillStyle = colors[pixel];
+    context.fillRect(x, y + 1, 1, 1);
+  }));
+}

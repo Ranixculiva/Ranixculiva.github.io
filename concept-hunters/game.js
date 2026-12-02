@@ -1,5 +1,5 @@
 import { PLAYTEST_API } from './config.js';
-import { avatars, drawPortrait } from './assets/game/sprites.js';
+import { avatars, drawArtifact, drawPortrait } from './assets/game/sprites.js?v=playtest-2';
 
 const byId = (id) => document.getElementById(id);
 const sessionKey = 'concept-hunters-playtest-session';
@@ -69,10 +69,43 @@ function show(id) {
   byId(id).querySelector('h1, h2')?.focus({ preventScroll: true });
 }
 
+function showVictory() {
+  const victory = byId('victory');
+  const result = state.lastResult;
+  drawArtifact(byId('artifact'), state.index);
+  byId('victory-title').textContent = labels().artifactRecovered ?? labels().natural_success;
+  byId('victory-next').textContent = (state.index + 1 === encounterIds.length
+    ? labels().viewRewards ?? labels().rewards
+    : labels().nextEncounter ?? labels().continue);
+  byId('victory-learning').hidden = !result;
+  if (result) {
+    byId('victory-reply').textContent = result.npcReply;
+    byId('victory-coach').textContent = result.coachNote;
+    showVocabulary(byId('victory-vocabulary'), result.vocabulary);
+  }
+  victory.showModal();
+  byId('victory-title').focus({ preventScroll: true });
+  byId('victory-title').closest('.victory-scroll').scrollTop = 0;
+}
+
+function defeatMonster() {
+  const mist = byId('mist');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    showVictory();
+    return;
+  }
+  mist.closest('.encounter-stage').scrollIntoView({ block: 'start', behavior: 'instant' });
+  mist.classList.add('defeated');
+  const animation = mist.getAnimations().find((effect) => effect.animationName === 'mist-defeat');
+  if (animation) animation.finished.then(showVictory, showVictory);
+  else showVictory();
+}
+
 function showHP() {
   byId('hp').value = state.hp;
   byId('hp-text').textContent = `${score(state.hp, 100)} ${labels().hp}`;
-  byId('mist').classList.toggle('vanish', state.hp === 0);
+  const knockedOut = state.hp === 0;
+  for (const id of ['attempt', 'hint', 'simplify', 'next']) byId(id).hidden = knockedOut;
 }
 
 function showPlayer() { byId('player').textContent = `${state.nickname} · ${num(state.xp)} ${labels().xp}`; }
@@ -95,24 +128,26 @@ function feedback(result) {
     : labels()[result.verdict];
   byId('coach').textContent = result.coachNote;
   byId('npc').textContent = result.npcReply;
-  const vocab = byId('vocabulary');
-  vocab.replaceChildren();
-  vocab.hidden = !result.vocabulary;
-  if (result.vocabulary) {
-    const term = document.createElement('bdi');
-    term.lang = content.targetLanguage;
-    term.textContent = result.vocabulary.expression;
-    vocab.append(term, ' · ', result.vocabulary.gloss);
-  }
+  showVocabulary(byId('vocabulary'), result.vocabulary);
   drawPortrait(byId('barista'), barista, result.verdict.endsWith('_success') ? 'understood' : 'confused');
   byId('next').textContent = labels().continue;
+}
+
+function showVocabulary(element, vocabulary) {
+  element.replaceChildren();
+  element.hidden = !vocabulary;
+  if (!vocabulary) return;
+  const term = document.createElement('bdi');
+  term.lang = content.targetLanguage;
+  term.textContent = vocabulary.expression;
+  element.append(term, ' · ', vocabulary.gloss);
 }
 
 function displayEncounter() {
   if (state.contextRevision !== contextRevision) {
     state.contextRevision = contextRevision;
     state.turnContext = current().context;
-    state.lastResult = null;
+    if (state.hp !== 0) state.lastResult = null;
     delete state.opening;
     delete state.history;
     writeStorage(localStorage, saveKey, state);
@@ -127,9 +162,12 @@ function displayEncounter() {
   byId('answer').value = '';
   byId('next').textContent = labels().skip;
   setHint('');
+  byId('mist').classList.remove('hit', 'defeated');
+  byId('mist').classList.toggle('vanish', state.hp === 0);
   showHP();
   drawPortrait(byId('barista'), barista);
   if (state.lastResult) feedback(state.lastResult);
+  if (state.hp === 0) showVictory();
 }
 
 function displayRewards() {
@@ -221,6 +259,7 @@ function applyCopy() {
   byId('answer').placeholder = labels().answerPlaceholder;
   byId('hp').setAttribute('aria-label', labels().monster);
   byId('npc').lang = content.targetLanguage;
+  byId('victory-reply').lang = content.targetLanguage;
   renderAvatars();
   byId('languages').hidden = false;
   byId('start').hidden = false;
@@ -407,12 +446,18 @@ byId('simplify').addEventListener('click', () => {
   writeStorage(localStorage, saveKey, state);
 });
 byId('next').addEventListener('click', startNext);
+byId('victory').addEventListener('cancel', (event) => event.preventDefault());
+byId('victory-next').addEventListener('click', () => {
+  byId('victory').close();
+  startNext();
+  byId('game').scrollIntoView({ block: 'start', behavior: 'instant' });
+});
 
 byId('attempt').addEventListener('submit', async (event) => {
   event.preventDefault();
   const input = byId('answer');
   const answer = input.value.trim();
-  if (pending || !answer) return;
+  if (pending || state.hp === 0 || !answer) return;
   if (PLAYTEST_API && !playtestSession) { showInvite(); return; }
   busy(true);
   byId('error').hidden = true;
@@ -424,11 +469,10 @@ byId('attempt').addEventListener('submit', async (event) => {
       context: state.turnContext, answer,
     });
     if (!Object.hasOwn(damageByVerdict, result.verdict)) throw new Error('invalid_response');
-    const wasAlive = state.hp > 0;
     const targetHP = result.verdict === 'partial' ? Math.max(0, state.hp - 10) : state.hp;
     result.damage = Math.min(targetHP, damageByVerdict[result.verdict]);
     state.hp -= result.damage;
-    if (wasAlive && state.hp === 0) state.xp += 20;
+    if (state.hp === 0) state.xp += 20;
     if (result.verdict.endsWith('_success')) state.success = true;
     const { context, ...feedbackResult } = result;
     state.turnContext = context;
@@ -438,10 +482,11 @@ byId('attempt').addEventListener('submit', async (event) => {
     showHP();
     const mist = byId('mist');
     mist.classList.remove('hit');
-    if (result.damage) { void mist.offsetWidth; mist.classList.add('hit'); }
+    if (state.hp > 0 && result.damage) { void mist.offsetWidth; mist.classList.add('hit'); }
     byId('npc').lang = content.targetLanguage;
     feedback(result);
     input.value = '';
+    if (state.hp === 0) defeatMonster();
   } catch (error) {
     byId('npc').lang = content.targetLanguage;
     byId('npc').textContent = state.lastResult?.npcReply ?? opening();
@@ -453,7 +498,7 @@ byId('attempt').addEventListener('submit', async (event) => {
     drawPortrait(byId('barista'), barista);
   } finally {
     busy(false);
-    input.focus({ preventScroll: true });
+    if (state.hp > 0) input.focus({ preventScroll: true });
   }
 });
 

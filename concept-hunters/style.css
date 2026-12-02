@@ -167,3 +167,58 @@ html[dir="rtl"] .scene-light { background: linear-gradient(270deg, #17121bef 0%,
 .invite-panel form { max-width: 32rem; }
 .invite-panel label { display: block; margin-bottom: 0.35rem; }
 .invite-panel .support:empty { margin: 0; }
+
+.encounter-actions:has(#next[hidden]) { display: none; }
+.mist.defeated { animation: mist-defeat .62s ease-out both; }
+.mist.defeated::after {
+  content: '';
+  position: absolute;
+  inset: 43% -22%;
+  border-radius: 100% 0;
+  background: #fff0bb;
+  box-shadow: 0 0 15px 4px #f8c078;
+  animation: finishing-slash .34s ease-out both;
+}
+@keyframes finishing-slash {
+  from { transform: rotate(-35deg) scaleX(.05); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: rotate(-35deg) scaleX(1.25); opacity: 0; }
+}
+@keyframes mist-defeat {
+  18% { transform: translate(8px, -8px) rotate(8deg); filter: brightness(1.8); }
+  50% { opacity: 1; }
+  to { transform: translate(18px, 18px) scale(.65) rotate(20deg); opacity: 0; filter: blur(9px); }
+}
+body:has(#victory[open]) { overflow: hidden; }
+#victory {
+  width: min(100% - 1.5rem, 33rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 1px solid #a77c49;
+  border-radius: 12px;
+  color: inherit;
+  background: #181321;
+  box-shadow: 0 18px 90px #000;
+}
+#victory[open] { display: flex; flex-direction: column; animation: victory-reveal .36s ease-out both; }
+#victory::backdrop { background: #040307f5; animation: victory-blackout .36s ease-out both; }
+@keyframes victory-reveal { from { opacity: 0; transform: translateY(10px); } }
+@keyframes victory-blackout { from { opacity: 0; } }
+.victory-scroll {
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(.85rem, 4vw, 1.7rem);
+  background: radial-gradient(ellipse 40% 10rem at 50% 4rem, #66402c88, transparent);
+}
+#artifact {
+  display: block;
+  width: clamp(68px, 20vmin, 124px);
+  margin-inline: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 12px #ffbb5b6b);
+}
+#victory-title { margin: .3rem 0 .9rem; text-align: center; color: var(--gold); }
+#victory-learning { text-align: start; overflow-wrap: anywhere; }
+#victory-learning .dialogue { flex-wrap: wrap; gap: .15rem .7rem; }
+.victory-actions { padding: .75rem clamp(.85rem, 4vw, 1.7rem); border-block-start: 1px solid var(--line); }
+#victory-next { width: 100%; }

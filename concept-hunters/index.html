@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Concept Hunters</title>
-  <link rel="stylesheet" href="./style.css?v=playtest-1">
-  <script type="module" src="./game.js?v=playtest-1"></script>
+  <link rel="stylesheet" href="./style.css?v=playtest-2">
+  <script type="module" src="./game.js?v=playtest-2"></script>
 </head>
 <body>
   <header class="masthead">
@@ -92,6 +92,21 @@
         <div class="actions encounter-actions"><button id="hint" data-copy="hint"></button><button id="simplify" data-copy="simplify"></button><button id="next" data-copy="skip"></button></div>
       </div>
     </section>
+
+    <dialog id="victory" aria-labelledby="victory-title">
+      <div class="victory-scroll">
+        <canvas id="artifact" width="17" height="17" aria-hidden="true"></canvas>
+        <h2 id="victory-title" tabindex="-1" autofocus></h2>
+        <div id="victory-learning">
+          <div class="dialogue"><span class="speaker" data-copy="barista"></span><p id="victory-reply"></p></div>
+          <div class="feedback">
+            <p id="victory-coach"></p>
+            <p id="victory-vocabulary" class="vocabulary" hidden></p>
+          </div>
+        </div>
+      </div>
+      <div class="victory-actions"><button id="victory-next" class="primary" type="button"></button></div>
+    </dialog>
 
     <section id="rewards" class="screen compact reward-screen" hidden>
       <h2 tabindex="-1" data-copy="rewards"></h2>
